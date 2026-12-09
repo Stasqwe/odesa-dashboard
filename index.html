@@ -62,8 +62,8 @@ footer{text-align:center;color:#71869b;font-size:10px;padding:20px 0}
 
  <section class="card alert">
   <div class="cardhead"><span>ПОВІТРЯНА ТРИВОГА</span><span class="icon">🚨</span></div>
-  <div class="bigstatus" id="alertStatus">Не налаштовано</div>
-  <div class="small" id="alertDetails">Для автоматичного статусу потрібен персональний API-токен Alerts.in.ua. Без токена користуйся офіційною картою.</div>
+  <div class="bigstatus" id="alertStatus">Завантаження статусу…</div>
+  <div class="small" id="alertDetails">Одеська область · дані Alerts.in.ua</div>
   <a class="btn" href="https://alerts.in.ua/" target="_blank">Відкрити карту тривог</a>
   <div class="small" id="alertUpdated" style="margin-top:10px">Статус не є заміною офіційних сповіщень.</div>
  </section>
@@ -80,10 +80,7 @@ footer{text-align:center;color:#71869b;font-size:10px;padding:20px 0}
 
  <section class="card">
   <div class="cardhead"><span>НАЛАШТУВАННЯ</span><span class="icon">⚙️</span></div>
-  <label for="token">Персональний токен Alerts.in.ua (зберігається лише в цьому браузері)</label>
-  <input id="token" type="password" placeholder="Встав API-токен, якщо отримав його">
-  <button id="saveToken">Зберегти токен</button>
-  <div class="note">Не надсилай токен у чат і не додавай його у файли GitHub. Якщо не хочеш використовувати API, залиш поле порожнім.</div>
+  <div class="note">Статус повітряної тривоги оновлюється автоматично приблизно кожні 5 хвилин. Секретний токен зберігається в налаштуваннях GitHub і не доступний відвідувачам сайту.</div>
   <div style="height:12px"></div>
   <label for="offTimes">Години відключення для групи 1.2 на сьогодні (формат 00:00-01:30, через кому)</label>
   <input id="offTimes" type="text" placeholder="Наприклад: 07:00-10:00, 18:00-21:00">
@@ -130,21 +127,20 @@ function loadWeather(){
 loadWeather();setInterval(loadWeather,30*60*1000);
 
 function loadAlert(){
- var token='';
- try{token=localStorage.getItem('alertsToken')||'';}catch(e){}
- $('token').value=token;
- if(!token){$('alertStatus').innerHTML='Не налаштовано';return;}
- xhr('https://api.alerts.in.ua/v1/alerts/active.json?token='+encodeURIComponent(token),function(err,data){
-  if(err||!data){$('alertStatus').innerHTML='Немає зв’язку з API';$('alertDetails').innerHTML='Перевір токен або відкрий офіційну карту.';return;}
-  var arr=data.alerts||[],found=false,i,a;
-  for(i=0;i<arr.length;i++){a=arr[i];if((a.location_oblast||'').toLowerCase().indexOf('одесь')!==-1){found=true;break;}}
-  if(found){$('alertStatus').innerHTML='ТРИВОГА';$('alertDetails').innerHTML='В API є активне повідомлення для Одеської області. Перевір точний статус на офіційній карті.';}
-  else{$('alertStatus').innerHTML='Активної тривоги не знайдено';$('alertDetails').innerHTML='За останньою відповіддю API активного запису для Одеської області немає.';}
-  $('alertUpdated').innerHTML='Оновлено: '+new Date().toLocaleTimeString();
+ xhr('data/alert.json?t='+new Date().getTime(),function(err,data){
+  if(err||!data||!data.status){
+   $('alertStatus').innerHTML='Немає свіжих даних';
+   $('alertDetails').innerHTML='Не вдалося отримати статус. Відкрий офіційну карту для перевірки.';
+   return;
+  }
+  var labels={R:'ТРИВОГА',Y:'ПОПЕРЕДЖЕННЯ',P:'ЧАСТКОВА ТРИВОГА',N:'Загрози не зафіксовано'};
+  var details={R:'Активна повітряна тривога в Одеській області.',Y:'Попередження / жовтий рівень загрози в Одеській області.',P:'Часткова тривога: перевір райони та громади на офіційній карті.',N:'За даними API активної тривоги не зафіксовано.'};
+  $('alertStatus').innerHTML=labels[data.status]||'Невідомий статус';
+  $('alertDetails').innerHTML=details[data.status]||'Перевір офіційну карту.';
+  if(data.updated_at){var d=new Date(data.updated_at);$('alertUpdated').innerHTML='Останнє оновлення: '+d.toLocaleTimeString()+' · автоматичне оновлення кожні ~5 хв';}
  });
 }
-$('saveToken').onclick=function(){try{localStorage.setItem('alertsToken',$('token').value.replace(/^\s+|\s+$/g,''));}catch(e){}loadAlert();};
-loadAlert();setInterval(loadAlert,60000);
+
 
 function drawTimes(){
  var raw='';try{raw=localStorage.getItem('offTimes')||'';}catch(e){}
