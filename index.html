@@ -162,6 +162,7 @@ function drawTimes(){
 }
 $('saveTimes').onclick=function(){try{localStorage.setItem('offTimes',$('offTimes').value);}catch(e){}drawTimes();};
 drawTimes();setInterval(drawTimes,60000);
+ loadAlert();setInterval(loadAlert,60*1000);
 })();
 </script>
 </body>
