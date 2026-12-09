@@ -137,7 +137,7 @@ function loadAlert(){
   var details={R:'Активна повітряна тривога в Одеській області.',Y:'Попередження / жовтий рівень загрози в Одеській області.',P:'Часткова тривога: перевір райони та громади на офіційній карті.',N:'За даними API активної тривоги не зафіксовано.'};
   $('alertStatus').innerHTML=labels[data.status]||'Невідомий статус';
   $('alertDetails').innerHTML=details[data.status]||'Перевір офіційну карту.';
-  if(data.updated_at){var d=new Date(data.updated_at);$('alertUpdated').innerHTML='Останнє оновлення: '+d.toLocaleTimeString()+' · автоматичне оновлення кожні ~5 хв';}
+  $('alertUpdated').innerHTML='Автоматична перевірка приблизно кожні 5 хвилин. Не замінює офіційні сповіщення.';
  });
 }
 
