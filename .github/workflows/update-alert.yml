@@ -40,7 +40,7 @@ jobs:
 
       - name: Publish status file
         run: |
-          if git diff --quiet -- data/alert.json; then
+          if git ls-files --error-unmatch data/alert.json >/dev/null 2>&1 && git diff --quiet -- data/alert.json; then
             echo "Alert status unchanged"
             exit 0
           fi
