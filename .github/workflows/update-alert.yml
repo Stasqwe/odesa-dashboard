@@ -36,8 +36,7 @@ jobs:
           esac
 
           mkdir -p data
-          printf '{"status":"%s","updated_at":"%s","source":"Alerts.in.ua"}\n' \
-            "$STATUS" "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" > data/alert.json
+          printf '{"status":"%s","source":"Alerts.in.ua"}\n' "$STATUS" > data/alert.json
 
       - name: Publish status file
         run: |
