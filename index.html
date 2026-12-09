@@ -40,7 +40,7 @@ input{width:100%;background:#0d1720;border:1px solid #35495c;color:#fff;padding:
 label{font-size:12px;color:#b5c5d5}
 button{border:0;background:#2c6e9e;color:white;padding:11px 14px;border-radius:9px;font-size:13px;font-weight:700}
 footer{text-align:center;color:#71869b;font-size:10px;padding:20px 0}
-.note{font-size:11px;color:#9fb2c6;line-height:1.5;margin-top:10px}
+.note{font-size:11px;color:#9fb2c6;line-height:1.5;margin-top:10px}\n.schedule-frame{display:block;width:100%;height:620px;border:0;border-radius:10px;background:#0d1720;margin-top:12px}
 @media(min-width:700px){body{padding:24px}.card{padding:20px}.temp{font-size:56px}}
 </style>
 </head>
@@ -68,13 +68,14 @@ footer{text-align:center;color:#71869b;font-size:10px;padding:20px 0}
   <div class="small" id="alertUpdated" style="margin-top:10px">Статус не є заміною офіційних сповіщень.</div>
  </section>
 
- <section class="card power">
+ <section class="card power wide">
   <div class="cardhead"><span>ЕЛЕКТРОЕНЕРГІЯ · ДТЕК</span><span class="icon">⚡</span></div>
-  <div class="bigstatus">Група 1.2</div>
-  <div class="pill" id="powerState">Графік не внесено</div>
-  <div class="small" style="margin-top:10px">Панель не підтягує неперевірений графік автоматично. Внеси години з офіційного графіка ДТЕК — тоді вона покаже наступний інтервал.</div>
-  <div id="scheduleView" style="margin-top:10px"></div>
+  <div class="bigstatus">Група 1.2 · Одеса</div>
+  <div class="small">Актуальний графік завантажується зі сторінки Alerts.energy. Час київський. Якщо графік не відображається нижче, відкрий його окремо кнопкою.</div>
+  <iframe class="schedule-frame" src="https://alerts.energy/odeska-oblast/dtek-oblenergo/1.2" title="Графік відключень ДТЕК, група 1.2"></iframe>
+  <a class="btn" href="https://alerts.energy/odeska-oblast/dtek-oblenergo/1.2" target="_blank">Відкрити повний графік</a>
   <a class="btn" href="https://www.dtek-oem.com.ua/" target="_blank">Офіційний сайт ДТЕК</a>
+  <div class="note">Alerts.energy — сторонній агрегатор. Графік є планом і може змінюватися; під час аварійних відключень він може не відповідати фактичному стану.</div>
  </section>
 
  <section class="card">
