@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101820">
+<title>Odesa Dashboard</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#0c1219;color:#edf4fb;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body{padding:14px}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 18px}
+.brand{font-size:22px;font-weight:800;letter-spacing:1.5px}
+.sub{font-size:11px;color:#8fa2b6;margin-top:4px}
+.clock{text-align:right;font-size:30px;font-weight:700;letter-spacing:1px}
+.date{font-size:11px;color:#8fa2b6;margin-top:3px}
+.grid{display:flex;flex-wrap:wrap;margin:-6px}
+.card{background:#17222e;border:1px solid #263646;border-radius:15px;padding:16px;margin:6px;flex:1 1 280px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.wide{flex-basis:100%}
+.cardhead{display:flex;align-items:center;justify-content:space-between;color:#9fb2c6;font-size:11px;font-weight:700;letter-spacing:1px}
+.icon{font-size:22px}
+.temp{font-size:48px;font-weight:700;margin:12px 0 0}
+.desc{color:#b9c8d7;font-size:14px;margin-top:3px}
+.meta{display:flex;flex-wrap:wrap;gap:14px;color:#9fb2c6;font-size:12px;margin-top:14px}
+.pill{display:inline-block;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:700;background:#263747;color:#dce8f3}
+.alert{background:#2b2025;border-color:#50313b}
+.alert .pill{background:#51303a;color:#ffdce2}
+.power{background:#282519;border-color:#51452a}
+.power .pill{background:#51452a;color:#ffe7a9}
+.bigstatus{font-size:22px;font-weight:700;margin:13px 0 5px}
+.small{font-size:12px;color:#9fb2c6;line-height:1.5}
+.link{color:#9bc9ff;text-decoration:none}
+.btn{display:inline-block;border:1px solid #40566b;background:#203142;color:#eaf4ff;padding:9px 12px;border-radius:9px;text-decoration:none;font-size:12px;margin:8px 6px 0 0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #263646;font-size:13px}
+.row:last-child{border:0}
+input{width:100%;background:#0d1720;border:1px solid #35495c;color:#fff;padding:11px;border-radius:8px;font-size:14px;margin:5px 0 10px}
+label{font-size:12px;color:#b5c5d5}
+button{border:0;background:#2c6e9e;color:white;padding:11px 14px;border-radius:9px;font-size:13px;font-weight:700}
+footer{text-align:center;color:#71869b;font-size:10px;padding:20px 0}
+.note{font-size:11px;color:#9fb2c6;line-height:1.5;margin-top:10px}
+@media(min-width:700px){body{padding:24px}.card{padding:20px}.temp{font-size:56px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><div class="brand">ODESA <span style="color:#6eb8ec">/</span> DASHBOARD</div><div class="sub">Домашнє інформаційне табло · Група 1.2</div></div>
+ <div><div class="clock" id="clock">--:--</div><div class="date" id="date">Завантаження дати…</div></div>
+</header>
+
+<div class="grid">
+ <section class="card">
+  <div class="cardhead"><span>ПОГОДА · ОДЕСА</span><span class="icon">🌤️</span></div>
+  <div class="temp" id="temp">—°</div>
+  <div class="desc" id="weatherText">Завантаження погоди…</div>
+  <div class="meta"><span id="feels">Відчувається: —</span><span id="wind">Вітер: —</span><span id="humidity">Вологість: —</span></div>
+  <div class="small" id="weatherUpdated" style="margin-top:12px">Дані Open-Meteo</div>
+ </section>
+
+ <section class="card alert">
+  <div class="cardhead"><span>ПОВІТРЯНА ТРИВОГА</span><span class="icon">🚨</span></div>
+  <div class="bigstatus" id="alertStatus">Не налаштовано</div>
+  <div class="small" id="alertDetails">Для автоматичного статусу потрібен персональний API-токен Alerts.in.ua. Без токена користуйся офіційною картою.</div>
+  <a class="btn" href="https://alerts.in.ua/" target="_blank">Відкрити карту тривог</a>
+  <div class="small" id="alertUpdated" style="margin-top:10px">Статус не є заміною офіційних сповіщень.</div>
+ </section>
+
+ <section class="card power">
+  <div class="cardhead"><span>ЕЛЕКТРОЕНЕРГІЯ · ДТЕК</span><span class="icon">⚡</span></div>
+  <div class="bigstatus">Група 1.2</div>
+  <div class="pill" id="powerState">Графік не внесено</div>
+  <div class="small" style="margin-top:10px">Панель не підтягує неперевірений графік автоматично. Внеси години з офіційного графіка ДТЕК — тоді вона покаже наступний інтервал.</div>
+  <div id="scheduleView" style="margin-top:10px"></div>
+  <a class="btn" href="https://www.dtek-oem.com.ua/" target="_blank">Офіційний сайт ДТЕК</a>
+ </section>
+
+ <section class="card">
+  <div class="cardhead"><span>НАЛАШТУВАННЯ</span><span class="icon">⚙️</span></div>
+  <label for="token">Персональний токен Alerts.in.ua (зберігається лише в цьому браузері)</label>
+  <input id="token" type="password" placeholder="Встав API-токен, якщо отримав його">
+  <button id="saveToken">Зберегти токен</button>
+  <div class="note">Не надсилай токен у чат і не додавай його у файли GitHub. Якщо не хочеш використовувати API, залиш поле порожнім.</div>
+  <div style="height:12px"></div>
+  <label for="offTimes">Години відключення для групи 1.2 на сьогодні (формат 00:00-01:30, через кому)</label>
+  <input id="offTimes" type="text" placeholder="Наприклад: 07:00-10:00, 18:00-21:00">
+  <button id="saveTimes">Зберегти години</button>
+  <div class="note">Внось тільки години з актуального повідомлення ДТЕК. Для наступного дня перевір графік окремо.</div>
+ </section>
+</div>
+<footer>Odesa Dashboard · Погода: Open-Meteo · Тривоги: Alerts.in.ua · Графік світла: ручне внесення за офіційним джерелом</footer>
+</div>
+
+<script type="text/javascript">
+(function(){
+var $ = function(id){return document.getElementById(id);};
+function pad(n){return n<10?'0'+n:n;}
+function tick(){
+ var d=new Date();
+ $('clock').innerHTML=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+ var days=['неділя','понеділок','вівторок','середа','четвер','п’ятниця','субота'];
+ var months=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+ $('date').innerHTML=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+}
+tick();setInterval(tick,1000);
+
+function xhr(url,done){
+ var x=new XMLHttpRequest();
+ x.onreadystatechange=function(){if(x.readyState===4){if(x.status>=200&&x.status<300){try{done(null,JSON.parse(x.responseText));}catch(e){done(e);}}else{done(new Error('HTTP '+x.status));}}};
+ x.onerror=function(){done(new Error('Network error'));};
+ x.open('GET',url,true);x.timeout=12000;x.ontimeout=function(){done(new Error('Timeout'));};x.send(null);
+}
+function loadWeather(){
+ var url='https://api.open-meteo.com/v1/forecast?latitude=46.4825&longitude=30.7233&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=Europe%2FKyiv';
+ xhr(url,function(err,data){
+  if(err||!data||!data.current){$('weatherText').innerHTML='Не вдалося завантажити. Перевір інтернет.';return;}
+  var c=data.current,code=c.weather_code;
+  var labels={0:'Ясно',1:'Переважно ясно',2:'Мінлива хмарність',3:'Хмарно',45:'Туман',48:'Паморозь',51:'Мряка',53:'Мряка',55:'Сильна мряка',61:'Невеликий дощ',63:'Дощ',65:'Сильний дощ',71:'Невеликий сніг',73:'Сніг',75:'Сильний сніг',80:'Зливи',81:'Зливи',82:'Сильні зливи',95:'Гроза',96:'Гроза з градом',99:'Сильна гроза'};
+  $('temp').innerHTML=Math.round(c.temperature_2m)+'°';
+  $('weatherText').innerHTML=labels[code]||'Поточні погодні умови';
+  $('feels').innerHTML='Відчувається: '+Math.round(c.apparent_temperature)+'°';
+  $('wind').innerHTML='Вітер: '+Math.round(c.wind_speed_10m)+' км/год';
+  $('humidity').innerHTML='Вологість: '+Math.round(c.relative_humidity_2m)+'%';
+  $('weatherUpdated').innerHTML='Оновлено: '+(c.time||'')+' · Open-Meteo';
+ });
+}
+loadWeather();setInterval(loadWeather,30*60*1000);
+
+function loadAlert(){
+ var token='';
+ try{token=localStorage.getItem('alertsToken')||'';}catch(e){}
+ $('token').value=token;
+ if(!token){$('alertStatus').innerHTML='Не налаштовано';return;}
+ xhr('https://api.alerts.in.ua/v1/alerts/active.json?token='+encodeURIComponent(token),function(err,data){
+  if(err||!data){$('alertStatus').innerHTML='Немає зв’язку з API';$('alertDetails').innerHTML='Перевір токен або відкрий офіційну карту.';return;}
+  var arr=data.alerts||[],found=false,i,a;
+  for(i=0;i<arr.length;i++){a=arr[i];if((a.location_oblast||'').toLowerCase().indexOf('одесь')!==-1){found=true;break;}}
+  if(found){$('alertStatus').innerHTML='ТРИВОГА';$('alertDetails').innerHTML='В API є активне повідомлення для Одеської області. Перевір точний статус на офіційній карті.';}
+  else{$('alertStatus').innerHTML='Активної тривоги не знайдено';$('alertDetails').innerHTML='За останньою відповіддю API активного запису для Одеської області немає.';}
+  $('alertUpdated').innerHTML='Оновлено: '+new Date().toLocaleTimeString();
+ });
+}
+$('saveToken').onclick=function(){try{localStorage.setItem('alertsToken',$('token').value.replace(/^\s+|\s+$/g,''));}catch(e){}loadAlert();};
+loadAlert();setInterval(loadAlert,60000);
+
+function drawTimes(){
+ var raw='';try{raw=localStorage.getItem('offTimes')||'';}catch(e){}
+ $('offTimes').value=raw;
+ var out=$('scheduleView');out.innerHTML='';
+ if(!raw){$('powerState').innerHTML='Графік не внесено';return;}
+ var parts=raw.split(','),now=new Date(),mins=now.getHours()*60+now.getMinutes(),next=null,i,m;
+ for(i=0;i<parts.length;i++){
+  m=parts[i].replace(/\s/g,'').match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+  if(m){var s=parseInt(m[1],10)*60+parseInt(m[2],10),e=parseInt(m[3],10)*60+parseInt(m[4],10);
+   var div=document.createElement('div');div.className='row';div.innerHTML='<span>Відключення</span><strong>'+pad(parseInt(m[1],10))+':'+m[2]+'–'+pad(parseInt(m[3],10))+':'+m[4]+'</strong>';out.appendChild(div);
+   if(mins>=s&&mins<e){next={state:'Світла зараз немає (за внесеним графіком)',left:e-mins};}
+   else if(s>mins&&(!next||s<next.start)){next={state:'Наступне відключення о '+pad(parseInt(m[1],10))+':'+m[2],start:s};}
+  }
+ }
+ if(next&&next.left){$('powerState').innerHTML=next.state+' · ще '+next.left+' хв';}
+ else if(next){$('powerState').innerHTML=next.state;}
+ else{$('powerState').innerHTML='Сьогоднішні інтервали завершені';}
+}
+$('saveTimes').onclick=function(){try{localStorage.setItem('offTimes',$('offTimes').value);}catch(e){}drawTimes();};
+drawTimes();setInterval(drawTimes,60000);
+})();
+</script>
+</body>
+</html>
